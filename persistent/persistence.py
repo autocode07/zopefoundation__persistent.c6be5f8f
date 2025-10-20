@@ -148,10 +148,9 @@ class Persistent(object):
 
     # _p_changed:  see IPersistent.
     def _get_changed(self):
-        if _OGA(self, '_Persistent__jar') is None:
-            return False
+        """TODO: Implement this function"""
         flags = _OGA(self, '_Persistent__flags')
-        if flags is None: # ghost
+        if flags is None:
             return None
         return bool(flags & _CHANGED)
 
