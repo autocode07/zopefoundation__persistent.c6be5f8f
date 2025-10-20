@@ -160,9 +160,8 @@ class PickleCache(object):
     def get(self, oid, default=None):
         """ See IPickleCache.
         """
-
-        value = self.data.get(oid, self)
-        if value is not self:
+        value = self.data.get(oid)
+        if value is not None:
             return value
         return self.persistent_classes.get(oid, default)
 
