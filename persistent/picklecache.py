@@ -103,48 +103,8 @@ class PickleCache(object):
     def __setitem__(self, oid, value):
         """ See IPickleCache.
         """
-        # The order of checks matters for C compatibility;
-        # the ZODB tests depend on this
-
-        # The C impl requires either a type or a Persistent subclass
-        if not isinstance(value, _CACHEABLE_TYPES):
-            raise TypeError("Cache values must be persistent objects.")
-
-        value_oid = value._p_oid
-        if not isinstance(oid, OID_TYPE) or not isinstance(value_oid, OID_TYPE):
-            raise TypeError('OID must be %s: key=%s _p_oid=%s' % (OID_TYPE, oid, value_oid))
-
-        if value_oid != oid:
-            raise ValueError("Cache key does not match oid")
-
-        # XXX
-        if oid in self.persistent_classes or oid in self.data:
-            # Have to be careful here, a GC might have just run
-            # and cleaned up the object
-            existing_data = self.get(oid)
-            if existing_data is not None and existing_data is not value:
-                # Raise the same type of exception as the C impl with the same
-                # message.
-                raise ValueError('A different object already has the same oid')
-        # Match the C impl: it requires a jar
-        jar = getattr(value, '_p_jar', None)
-        if jar is None and not isinstance(value, type):
-            raise ValueError("Cached object jar missing")
-        # It also requires that it cannot be cached more than one place
-        existing_cache = getattr(jar, '_cache', None)
-        if (existing_cache is not None
-            and existing_cache is not self
-            and existing_cache.data.get(oid) is not None):
-            raise ValueError("Object already in another cache")
-
-        if isinstance(value, type): # ZODB.persistentclass.PersistentMetaClass
-            self.persistent_classes[oid] = value
-        else:
-            self.data[oid] = value
-            _gc_monitor(value)
-            if _OGA(value, '_p_state') != GHOST and value not in self.ring:
-                self.ring.add(value)
-                self.non_ghost_count += 1
+        """TODO: Implement this function"""
+        pass
 
     def __delitem__(self, oid):
         """ See IPickleCache.
